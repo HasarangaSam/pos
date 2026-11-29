@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# builds & caches
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Claude Code personal settings
+.claude/settings.local.json
