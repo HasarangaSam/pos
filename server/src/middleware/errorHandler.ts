@@ -31,6 +31,12 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next
     const fields = Object.keys(err.keyValue ?? {});
     body.message = fields.length ? `Duplicate value for ${fields.join(', ')}` : 'Duplicate value';
     if (fields.length) body.details = err.keyValue;
+  } else if (err instanceof mongoose.Error.ValidationError) {
+    status = 400;
+    body.message = 'Validation failed';
+    body.details = Object.fromEntries(
+      Object.entries(err.errors).map(([path, e]) => [path, [e.message]]),
+    );
   } else if (err instanceof mongoose.Error.CastError) {
     status = 400;
     body.message = `Invalid ${err.path}`;

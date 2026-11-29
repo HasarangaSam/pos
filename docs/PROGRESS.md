@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 3 (Categories & products). Status: `todo`
+**Current phase:** 4 (Sales). Status: `todo`
 **Git remote:** `origin` → https://github.com/HasarangaSam/pos.git (push to `main`)
 
 ## Phases
@@ -9,7 +9,7 @@
 | 0 | Repo setup | done |
 | 1 | Server scaffold | done |
 | 2 | Auth & users | done |
-| 3 | Categories & products | todo |
+| 3 | Categories & products | done |
 | 4 | Sales | todo |
 | 5 | Client scaffold & auth | todo |
 | 6 | Admin pages | todo |
@@ -34,12 +34,16 @@ _(Filled by `/start-phase` from the phase section in PLAN.md and ticked as work 
 
 - 2026-11-29: bcryptjs ships its own types, so no @types/bcryptjs. `JWT_REFRESH_SECRET` stays in env but is unused (refresh tokens are opaque).
 - 2026-11-29: Beyond PLAN: deactivating a user also revokes their refresh tokens; `/me` returns 401 for a deactivated user; login compares against a dummy hash for unknown emails (timing). Refresh uses `findOneAndDelete` so a token can only be used once.
-- 2026-11-29: Shared `validators/common.ts` (`objectId`, `idParamSchema`). tests/setup.ts runs `Model.init()` for all models so unique indexes exist before tests.
+- 2026-11-29: Shared `validators/common.ts` (`objectId`, `idParamSchema`). tests/setup.ts runs `Model.init()` for all models so unique indexes exist before tests.- 2026-11-29: Phase 3 beyond PLAN: product responses populate `category` as `{id, name}` (per API.md contract). Product create/PATCH accept JSON as well as multipart. Cashier `GET /products/:id` on an inactive product gets 404. Unknown category on product write gets 400. A failed save deletes the fresh Cloudinary upload. errorHandler maps Mongoose `ValidationError` to 400.
 
 ## Handoff note
-- **Last finished:** Phase 2 (Auth & users). User/RefreshToken models, `utils/tokens.ts`, auth + user services, `requireAuth`/`requireRole`, `/api/auth` and `/api/users` routes, seed script, 23 passing tests.
+- **Last finished:** Phase 3 (Categories & products). `config/cloudinary.ts`, `middleware/upload.ts`, Category/Product models, services, controllers and routes (`/api/categories`, `/api/products`), 43 passing tests.
 - **Known issues / TODO:**
+  - Fill `CLOUDINARY_*` in `server/.env` before uploading images in dev. Tests mock Cloudinary.
   - Run `npm run seed` in `server/` after filling `SEED_ADMIN_*` in `server/.env`.
   - Windows: run Vitest from a `C:\...` cwd (PowerShell); a lowercase `c:\` cwd breaks it. CI unaffected.
-- **Reuse in Phase 3:** `validators/common.ts` (`objectId`, `idParamSchema`), `tests/helpers.ts` (`loginAs(app, role)`, `createUser`).
-- **Next step:** in a fresh context run `/start-phase` to begin Phase 3 (Categories & products).
+  - The 2 MB image limit has no test yet.
+- **Reuse in Phase 4:**
+  - `Product` model (`price` in cents, `stock`, `isActive`). Sales must reject inactive products and decrement stock in a transaction.
+  - `tests/helpers.ts` (`loginAs`). Tests mock Cloudinary with `vi.mock('../src/config/cloudinary.js', ...)`.
+- **Next step:** in a fresh context run `/start-phase` to begin Phase 4 (Sales).

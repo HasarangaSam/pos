@@ -44,22 +44,36 @@ Base URL: `/api`. Requests and responses are JSON unless noted otherwise.
 ## Categories (`/categories`)
 | Method | Path | Role | Body | Response |
 |---|---|---|---|---|
-| GET | `/categories` | any | none | `{ categories: Category[] }` |
+| GET | `/categories` | any | none | `{ categories: Category[] }` (sorted by name) |
 | POST | `/categories` | admin | `{ name, description? }` | `201 { category }` |
-| PATCH | `/categories/:id` | admin | `{ name?, description? }` | `{ category }` |
-| DELETE | `/categories/:id` | admin | none | `204`, or `409` if products use it |
+| PATCH | `/categories/:id` | admin | `{ name?, description? }` (at least one) | `{ category }` |
+| DELETE | `/categories/:id` | admin | none | `204` |
+
+- `Category` has the shape `{ id, name, description?, createdAt, updatedAt }`. Names are trimmed and unique.
+- `401` without a token, `403` for non-admin writes, `400` invalid body or malformed id, `404` unknown id, `409` duplicate name.
+- DELETE returns `409` if any product (active or soft-deleted) references the category.
 
 ## Products (`/products`)
 | Method | Path | Role | Body | Response |
 |---|---|---|---|---|
-| GET | `/products?q=&category=&includeInactive=` | any | none | `{ products: Product[] }` (cashiers get active only) |
+| GET | `/products?q=&category=&includeInactive=` | any | none | `{ products: Product[] }` (sorted by name) |
 | GET | `/products/:id` | any | none | `{ product }` |
-| POST | `/products` | admin | **multipart**: `name, sku, category, price, stock, image?` | `201 { product }` |
-| PATCH | `/products/:id` | admin | **multipart**: any of the above plus `isActive?` | `{ product }` |
-| DELETE | `/products/:id` | admin | none | `204` (soft delete) |
+| POST | `/products` | admin | **multipart** or JSON: `name, sku, category, price, stock?, isActive?, image?` | `201 { product }` |
+| PATCH | `/products/:id` | admin | **multipart** or JSON: any of `name, sku, category, price, stock, isActive, image` | `{ product }` |
+| DELETE | `/products/:id` | admin | none | `204` (soft delete: `isActive=false`) |
 
-- `Product` has the shape `{ id, name, sku, category: {id,name}, price, stock, image?: {url, publicId}, isActive }`.
-- Image rules: jpeg/png/webp, max 2 MB. On replace, the old Cloudinary image is deleted.
+- `Product` has the shape `{ id, name, sku, category: { id, name }, price, stock, image?: { url, publicId }, isActive, createdAt, updatedAt }`.
+- Fields:
+  - `sku` is trimmed, uppercased and unique (`409` on duplicate).
+  - `price` (cents) and `stock` are non-negative integers. Multipart strings are coerced; `"1.5"` gets `400`. `stock` defaults to `0`.
+  - `isActive` accepts `true`/`false` or the strings `"true"`/`"false"`.
+  - `category` must be an existing category id (`400` otherwise).
+- Query:
+  - `q`: case-insensitive substring match on name or sku (special characters are matched literally).
+  - `category`: category id.
+  - `includeInactive=true`: admins only. Cashiers always get active products only, and `GET /products/:id` gives cashiers `404` for an inactive product.
+- Image (multipart field `image`): jpeg/png/webp, max 2 MB, otherwise `400`. Uploaded to Cloudinary folder `pos/products`. On replace, the old image is deleted after the save succeeds. If the save fails, the new upload is deleted.
+- PATCH with no fields and no image gets `400`.
 
 ## Sales (`/sales`)
 | Method | Path | Role | Body | Response |
