@@ -20,16 +20,26 @@ Base URL: `/api`. Requests and responses are JSON unless noted otherwise.
 | POST | `/auth/logout` | `rt` cookie | none | `204`, clears cookie |
 | GET | `/auth/me` | bearer | none | `{ user }` |
 
-- `user` has the shape `{ id, name, email, role: "admin" | "cashier", isActive }`.
-- Cookie `rt`: httpOnly, sameSite=strict, path `/api/auth`, 7 days, secure in production.
+- `user` has the shape `{ id, name, email, role: "admin" | "cashier", isActive, createdAt, updatedAt }`. `passwordHash` is never returned.
+- Cookie `rt`: opaque token, httpOnly, sameSite=strict, path `/api/auth`, `REFRESH_TOKEN_DAYS` (default 7) days, secure in production. Stored sha256-hashed server-side.
+- Access token: JWT `{ sub, role }`, `ACCESS_TOKEN_TTL` (default 15m).
+- Errors:
+  - login: `400` invalid body; `401 "Invalid email or password"` for unknown email, wrong password or inactive user.
+  - refresh: `401` if the cookie is missing, unknown, expired, already used (rotation) or the user is inactive.
+  - logout: always `204`, even without a cookie.
+  - me: `401` without/with an invalid token, or if the user was deactivated.
 
 ## Users (`/users`, admin only)
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/users` | none | `{ users: User[] }` |
-| POST | `/users` | `{ name, email, password, role }` | `201 { user }` |
-| PATCH | `/users/:id` | `{ name?, email?, role?, isActive? }` | `{ user }` |
-| PATCH | `/users/:id/password` | `{ password }` | `204` (revokes that user's sessions) |
+| GET | `/users` | none | `{ users: User[] }` (oldest first) |
+| POST | `/users` | `{ name, email, password (min 8), role? }` (role defaults to `cashier`) | `201 { user }` |
+| PATCH | `/users/:id` | `{ name?, email?, role?, isActive? }` (at least one) | `{ user }` |
+| PATCH | `/users/:id/password` | `{ password (min 8) }` | `204` (revokes that user's sessions) |
+
+- `401` without a token, `403` for non-admins, `400` invalid body or malformed id, `404` unknown id, `409` duplicate email.
+- An admin cannot deactivate themselves or change their own role (`400`).
+- Setting `isActive: false` revokes that user's refresh tokens.
 
 ## Categories (`/categories`)
 | Method | Path | Role | Body | Response |

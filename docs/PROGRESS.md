@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 2 (Auth & users). Status: `todo`
+**Current phase:** 3 (Categories & products). Status: `todo`
 **Git remote:** `origin` → https://github.com/HasarangaSam/pos.git (push to `main`)
 
 ## Phases
@@ -8,7 +8,7 @@
 |---|---|---|
 | 0 | Repo setup | done |
 | 1 | Server scaffold | done |
-| 2 | Auth & users | todo |
+| 2 | Auth & users | done |
 | 3 | Categories & products | todo |
 | 4 | Sales | todo |
 | 5 | Client scaffold & auth | todo |
@@ -32,9 +32,14 @@ _(Filled by `/start-phase` from the phase section in PLAN.md and ticked as work 
 - 2026-11-29: In `NODE_ENV=test`, env.ts does not load `.env` at all, so a dev's `.env` can't leak into tests.
 - 2026-11-29: errorHandler also maps malformed JSON bodies (`entity.parse.failed`) to 400. Vitest runs test files sequentially (`fileParallelism: false`).
 
+- 2026-11-29: bcryptjs ships its own types, so no @types/bcryptjs. `JWT_REFRESH_SECRET` stays in env but is unused (refresh tokens are opaque).
+- 2026-11-29: Beyond PLAN: deactivating a user also revokes their refresh tokens; `/me` returns 401 for a deactivated user; login compares against a dummy hash for unknown emails (timing). Refresh uses `findOneAndDelete` so a token can only be used once.
+- 2026-11-29: Shared `validators/common.ts` (`objectId`, `idParamSchema`). tests/setup.ts runs `Model.init()` for all models so unique indexes exist before tests.
+
 ## Handoff note
-- **Last finished:** Phase 1 (Server scaffold). Express 5 + TS skeleton, env/db config, error handler, validate, notFound, `GET /api/health`, in-memory replica set test setup, CI server job.
+- **Last finished:** Phase 2 (Auth & users). User/RefreshToken models, `utils/tokens.ts`, auth + user services, `requireAuth`/`requireRole`, `/api/auth` and `/api/users` routes, seed script, 23 passing tests.
 - **Known issues / TODO:**
-  - `server/.env` must exist (from `.env.example`) for `npm run dev`. Tests don't need it.
-  - Windows: Vitest fails with "failed to find the runner" if the shell cwd has a lowercase drive letter (`c:\...`, e.g. Git Bash `/c/...`). Run tests from a `C:\...` cwd (PowerShell). CI (Linux) is unaffected.
-- **Next step:** in a fresh context run `/start-phase` to begin Phase 2 (Auth & users).
+  - Run `npm run seed` in `server/` after filling `SEED_ADMIN_*` in `server/.env`.
+  - Windows: run Vitest from a `C:\...` cwd (PowerShell); a lowercase `c:\` cwd breaks it. CI unaffected.
+- **Reuse in Phase 3:** `validators/common.ts` (`objectId`, `idParamSchema`), `tests/helpers.ts` (`loginAs(app, role)`, `createUser`).
+- **Next step:** in a fresh context run `/start-phase` to begin Phase 3 (Categories & products).

@@ -9,6 +9,8 @@ beforeAll(async () => {
   // A replica set (not a standalone) so Mongo transactions work in tests.
   replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   await connectDB(replSet.getUri());
+  // Build indexes (e.g. unique email) before tests run, so 409 checks are deterministic.
+  await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
 });
 
 afterEach(async () => {
