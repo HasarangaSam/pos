@@ -1,7 +1,7 @@
 # Progress
 
 **Current phase:** 1 (Server scaffold). Status: `todo`
-**Git remote:** not set yet. The user will provide the GitHub URL, then run `git remote add origin <url>`.
+**Git remote:** `origin` → https://github.com/HasarangaSam/pos.git (push to `main`)
 
 ## Phases
 | # | Phase | Status |
@@ -31,6 +31,4 @@ _(Filled by `/start-phase` from the phase section in PLAN.md and ticked as work 
 ## Handoff note
 - **Last finished:** Phase 0. Repo initialised with CLAUDE.md, README, docs (PLAN, PROGRESS, API, DESIGN-SYSTEM), skills and settings.
 - **Known issues / TODO:**
-  - The user must create `server/.env` (from `.env.example`, created in Phase 1) with their Atlas URI, JWT secrets and Cloudinary keys before running `npm run dev`. Tests don't need it.
-  - Git remote is not added yet.
-- **Next step:** in a fresh context run `/start-phase` to begin Phase 1 (Server scaffold).
+  - The user must create `server/.env` (from `.env.example`, created in Phase 1) with their Atlas URI, JWT secrets and Cloudinary keys before running `npm run dev`. Tests don't need it.- **Next step:** in a fresh context run `/start-phase` to begin Phase 1 (Server scaffold).
